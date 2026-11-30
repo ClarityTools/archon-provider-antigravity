@@ -1,0 +1,27 @@
+{
+  "name": "@claritytools/archon-provider-antigravity",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "archon-provider-antigravity": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "bun test tests/",
+    "build": "bun build --compile src/index.ts --outfile dist/archon-provider-antigravity",
+    "build:linux-x64": "bun build --compile --target=bun-linux-x64 src/index.ts --outfile dist/archon-provider-antigravity-linux-x64",
+    "build:linux-arm64": "bun build --compile --target=bun-linux-arm64 src/index.ts --outfile dist/archon-provider-antigravity-linux-arm64",
+    "build:darwin-arm64": "bun build --compile --target=bun-darwin-arm64 src/index.ts --outfile dist/archon-provider-antigravity-darwin-arm64",
+    "build:darwin-x64": "bun build --compile --target=bun-darwin-x64 src/index.ts --outfile dist/archon-provider-antigravity-darwin-x64"
+  },
+  "dependencies": {
+    "@archon/provider-contract": "file:./vendor/provider-contract",
+    "jsonrepair": "^3.15.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.8.0"
+  }
+}

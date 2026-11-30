@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "kind": "provider",
+  "name": "antigravity-provider",
+  "description": "Google Antigravity (Gemini) provider plugin for Archon via agy acp and stream-json",
+  "executable": "archon-provider-antigravity",
+  "compatibility": {
+    "archon": ">=0.15.0"
+  }
+}
