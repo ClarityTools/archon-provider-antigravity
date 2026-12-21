@@ -5,6 +5,6 @@
   "description": "Google Antigravity (Gemini) provider plugin for Archon via agy acp and stream-json",
   "executable": "archon-provider-antigravity",
   "compatibility": {
-    "archon": ">=0.15.0"
+    "archon": ">=0.20.2"
   }
 }

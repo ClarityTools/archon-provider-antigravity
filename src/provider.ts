@@ -8,8 +8,10 @@ import {
   type ProviderCapabilities,
   type ProviderDiagnostics,
   type ProviderFailure,
-  type ProviderModelList,
+  type ListModelsRequest,
+  type ProviderModelCatalog,
   type SendQueryOptions,
+  systemPromptText,
 } from '@archon/provider-contract';
 import type { ProviderLogSink } from '@archon/provider-contract/plugin/wire';
 import {
@@ -120,16 +122,9 @@ function selectThoughtLevel(
 
 function composeSystemPromptAppend(options?: SendQueryOptions): string | undefined {
   const parts: string[] = [];
-  if (typeof options?.systemPrompt === 'string' && options.systemPrompt.trim().length > 0) {
-    parts.push(options.systemPrompt.trim());
-  } else if (
-    options?.systemPrompt &&
-    typeof options.systemPrompt === 'object' &&
-    'append' in options.systemPrompt &&
-    typeof options.systemPrompt.append === 'string' &&
-    options.systemPrompt.append.trim().length > 0
-  ) {
-    parts.push(options.systemPrompt.append.trim());
+  const system = options?.systemPrompt === undefined ? '' : systemPromptText(options.systemPrompt).trim();
+  if (system.length > 0) {
+    parts.push(system);
   }
   if (typeof options?.appendSystemPrompt === 'string' && options.appendSystemPrompt.trim().length > 0) {
     parts.push(options.appendSystemPrompt.trim());
@@ -340,13 +335,23 @@ export class AntigravityProvider implements IAgentProvider {
     return { checks };
   }
 
-  async listModels(request: { signal: AbortSignal }): Promise<ProviderModelList> {
-    const env = Object.fromEntries(
-      Object.entries(process.env).filter((e): e is [string, string] => e[1] !== undefined)
-    );
-    const resolved = this.resolveBinary(undefined, env);
+  async listModels(
+    request: Omit<ListModelsRequest, 'assistantConfig'> & {
+      assistantConfig?: SendQueryOptions['assistantConfig'];
+      env: Record<string, string>;
+      protectedEnvKeys?: readonly string[];
+      signal: AbortSignal;
+    }
+  ): Promise<ProviderModelCatalog> {
+    // The `user` scope must authenticate only from the user's delivered credentials. `agy` falls back to its own
+    // cached login when it has no key, so a listing here could show the install's models as the user's.
+    if (request.scope === 'user') {
+      return { state: 'unsupported' };
+    }
+    const env = request.env;
+    const resolved = this.resolveBinary(request.assistantConfig, env);
     if (!resolved) {
-      return { models: [] };
+      return { state: 'failed', reason: 'Antigravity CLI (`agy`) not found on PATH or in ~/.gemini/bin/agy' };
     }
 
     const client = new AcpChildClient({
@@ -363,11 +368,13 @@ export class AntigravityProvider implements IAgentProvider {
       const modelOpt = sess.configOptions?.find(o => o.id === 'model' || o.category === 'model');
       const models = (modelOpt?.options ?? [])
         .filter(o => isGeminiModelId(o.value))
-        .map(o => ({
-          id: o.value,
-          ...(o.name ? { label: o.name } : {}),
-        }));
-      return { models };
+        .map(o => ({ id: o.value, label: o.name || o.value }));
+      return { state: 'models', models };
+    } catch (error) {
+      if (error instanceof AcpRpcError && error.failure.class === 'auth') {
+        return { state: 'not_connected' };
+      }
+      return { state: 'failed', reason: sanitizeEvidence(error instanceof Error ? error.message : String(error)) };
     } finally {
       await client.terminate(500);
     }

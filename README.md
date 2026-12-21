@@ -1,6 +1,6 @@
 # archon-provider-antigravity
 
-Google Antigravity (Gemini) provider plugin for [Archon](https://archon.diy) (`PROVIDER_PLUGIN_PROTOCOL = 4`, Archon `>=0.15.0`).
+Google Antigravity (Gemini) provider plugin for [Archon](https://archon.diy) (`PROVIDER_PLUGIN_PROTOCOL = 8`, Archon `>=0.20.2`).
 
 ## Scope & Auth
 - **Gemini models only:** Rejects non-Gemini model IDs before spend and filters `listModels` to `gemini-*`.
@@ -14,6 +14,19 @@ Google Antigravity (Gemini) provider plugin for [Archon](https://archon.diy) (`P
   - Best-effort `structuredOutput` (`same-session` correction)
   - Process-group cancellation cleanup (`SIGTERM` → 1500ms → `SIGKILL`)
 - **Phase 2 (Option B — Next):** Hybrid routing of `outputFormat` turns to `agy -p --output-format stream-json --json-schema` for grammar-enforced structured output and `num_turns`.
+
+## Install
+
+```bash
+archon plugin add ClarityTools/archon-provider-antigravity@v0.3.0
+```
+
+Install checks the release's `checksums.txt`, starts the binary once and records its descriptor. Restart a running
+`archon serve` afterwards. A workflow then names it with `provider: antigravity`. The binary needs the `agy` CLI signed
+in on the same machine, or `GEMINI_API_KEY`.
+
+Model listing in Settings answers for the install's own connection. For a single user's connection it answers
+`unsupported`: `agy` falls back to its cached login, so it cannot prove a listing comes from the user's key alone.
 
 ## Development
 

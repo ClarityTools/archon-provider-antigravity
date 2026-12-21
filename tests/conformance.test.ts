@@ -7,6 +7,7 @@ import {
   runProviderConformance,
 } from '@archon/provider-contract/conformance';
 import { connectProvider } from '@archon/provider-contract/plugin';
+import { PROVIDER_PLUGIN_PROTOCOL } from '@archon/provider-contract/plugin/wire';
 import { TURN_MESSAGE_REFUSED_WARNING_CODE, type MessageChunk } from '@archon/provider-contract';
 import { AntigravityProvider } from '../src/provider';
 import { ANTIGRAVITY_CAPABILITIES } from '../src/capabilities';
@@ -208,13 +209,28 @@ describe('AntigravityProvider conformance (in-process)', () => {
 
   test('listModels filters strictly to Gemini models', async () => {
     const provider = new AntigravityProvider({ binaryPathOverride: FAKE_AGY });
-    const list = await provider.listModels({ signal: AbortSignal.timeout(5000) });
-    expect(list.models.map(m => m.id)).toEqual(['gemini-4-neon', 'gemini-3.8-flash']);
+    // The host passes the install env; the fake `agy` is a bun script, so it needs PATH from it.
+    const env = { PATH: process.env.PATH ?? '' };
+    const list = await provider.listModels({ scope: 'install', env, signal: AbortSignal.timeout(5000) });
+    expect(list.state).toBe('models');
+    expect(list.state === 'models' && list.models.map(m => m.id)).toEqual(['gemini-4-neon', 'gemini-3.8-flash']);
+  });
+
+  test('listModels answers unsupported for the user scope, so the install login is never shown as the user\'s', async () => {
+    const provider = new AntigravityProvider({ binaryPathOverride: FAKE_AGY });
+    const list = await provider.listModels({ scope: 'user', env: {}, signal: AbortSignal.timeout(5000) });
+    expect(list).toEqual({ state: 'unsupported' });
+  });
+
+  test('listModels answers failed with a reason when agy is not found', async () => {
+    const provider = new AntigravityProvider({ binaryPathOverride: '/nonexistent/path/agy' });
+    const list = await provider.listModels({ scope: 'install', env: {}, signal: AbortSignal.timeout(5000) });
+    expect(list.state).toBe('failed');
   });
 });
 
-describe('Compiled binary Protocol 4 stdio conformance', () => {
-  test('compiled binary passes Protocol 4 connectProvider handshake and turn execution', async () => {
+describe('Compiled binary Protocol 8 stdio conformance', () => {
+  test('compiled binary passes Protocol 8 connectProvider handshake and turn execution', async () => {
     const child = spawn(COMPILED_BIN, [], { stdio: ['pipe', 'pipe', 'pipe'] });
     const connected = await connectProvider({
       readable: Readable.toWeb(child.stdout) as unknown as ReadableStream<Uint8Array>,
@@ -223,7 +239,7 @@ describe('Compiled binary Protocol 4 stdio conformance', () => {
 
     try {
       expect(connected.descriptor.id).toBe('antigravity');
-      expect(connected.descriptor.protocol).toBe(4);
+      expect(connected.descriptor.protocol).toBe(PROVIDER_PLUGIN_PROTOCOL);
       expect(connected.descriptor.capabilities.nativeTools).toBe(true);
       expect(connected.descriptor.capabilities.tokenReporting).toBe(true);
 

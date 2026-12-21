@@ -83,7 +83,12 @@ export {
   type EffortRung,
   type AssertNever,
 } from './effort';
-export { addResultUsage, mergeTokenUsage, type ResultUsageTotal } from './result';
+export {
+  addResultUsage,
+  mergeTokenUsage,
+  reportedCostUsd,
+  type ResultUsageTotal,
+} from './result';
 export {
   isObjectSchemaNode,
   findStrictSchemaIssues,
@@ -94,14 +99,21 @@ export {
   agentDefinitionSchema,
   executionContextSchema,
   systemPromptInputSchema,
+  systemPromptText,
   type AgentDefinition,
-  CONTAINER_ENV_DENYLIST,
+  dockerExecPrefix,
   defineNativeToolInputSchema,
   type MessageChunk,
   type ResultChunk,
   type SystemPromptInput,
   type ExecutionContext,
   type AgentRequestOptions,
+  type UserCredential,
+  userCredentialSchema,
+  oauthGrantSecretValues,
+  userCredentialSecretValues,
+  withUserCredentials,
+  type UserCredentialDelivery,
   type NativeToolProperty,
   type NativeToolInputSchema,
   type NativeTool,
@@ -114,12 +126,12 @@ export {
 export {
   MAINTAINED_PROVIDER_IDS,
   isMaintainedProvider,
-  hasInstalledProvider,
-  installedProviders,
   missingProviderMessage,
+  knownMissingProviderMessage,
   noDefaultProviderMessage,
   NO_DEFAULT_PROVIDER_MESSAGE,
   NoDefaultProviderError,
+  PROVIDER_INSTALL_COMMAND,
   providerVersionMismatchMessage,
   CREDENTIAL_KINDS,
   STORED_CREDENTIAL_KINDS,
@@ -135,6 +147,7 @@ export {
   type ProviderCredentialCatalog,
   type StoredCredentialKind,
   consumesStoredCredential,
+  hasInstallCredentialEnv,
   unconsumedStoredCredentialReason,
   type ProviderRegistration,
   type ProviderDescriptor,
@@ -153,21 +166,34 @@ export {
 
 export { buildProviderSubprocessEnv } from './agent-provider';
 
-export { mcpServerMap, type McpServerMap } from './mcp-config';
+export {
+  mcpServerMap,
+  parseMcpConfigText,
+  type CheckedMcpServer,
+  type McpServerMap,
+} from './mcp-config';
 
 export {
+  listModelsRequestSchema,
+  modelCatalogScopeSchema,
   providerDiagnosticsSchema,
-  providerModelListSchema,
+  providerModelCatalogSchema,
+  providerModelSchema,
+  type ListModelsRequest,
+  type ModelCatalogScope,
   type ProviderDiagnostics,
-  type ProviderModelList,
+  type ProviderModel,
+  type ProviderModelCatalog,
 } from './information';
 
 export {
+  CONFIG_ERROR_MESSAGE_KEY,
   CONFIG_STRING_NORMALIZATION_KEY,
   configStringNormalizationSchema,
   normalizeConfigString,
   normalizedConfigString,
   snapshotConfigSchema,
+  withConfigError,
 } from './config-schema';
 
 export { nativeToolInputParser } from './native-tools';

@@ -1,6 +1,6 @@
 {
   "name": "@claritytools/archon-provider-antigravity",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -10,11 +10,11 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "bun test tests/",
-    "build": "bun build --compile src/index.ts --outfile dist/archon-provider-antigravity",
-    "build:linux-x64": "bun build --compile --target=bun-linux-x64 src/index.ts --outfile dist/archon-provider-antigravity-linux-x64",
-    "build:linux-arm64": "bun build --compile --target=bun-linux-arm64 src/index.ts --outfile dist/archon-provider-antigravity-linux-arm64",
-    "build:darwin-arm64": "bun build --compile --target=bun-darwin-arm64 src/index.ts --outfile dist/archon-provider-antigravity-darwin-arm64",
-    "build:darwin-x64": "bun build --compile --target=bun-darwin-x64 src/index.ts --outfile dist/archon-provider-antigravity-darwin-x64"
+    "build": "bun build --compile --no-compile-autoload-dotenv --no-compile-autoload-bunfig src/index.ts --outfile dist/archon-provider-antigravity",
+    "build:linux-x64": "bun build --compile --no-compile-autoload-dotenv --no-compile-autoload-bunfig --target=bun-linux-x64 src/index.ts --outfile dist/archon-provider-antigravity-linux-x64",
+    "build:linux-arm64": "bun build --compile --no-compile-autoload-dotenv --no-compile-autoload-bunfig --target=bun-linux-arm64 src/index.ts --outfile dist/archon-provider-antigravity-linux-arm64",
+    "build:darwin-arm64": "bun build --compile --no-compile-autoload-dotenv --no-compile-autoload-bunfig --target=bun-darwin-arm64 src/index.ts --outfile dist/archon-provider-antigravity-darwin-arm64",
+    "build:darwin-x64": "bun build --compile --no-compile-autoload-dotenv --no-compile-autoload-bunfig --target=bun-darwin-x64 src/index.ts --outfile dist/archon-provider-antigravity-darwin-x64"
   },
   "dependencies": {
     "@archon/provider-contract": "file:./vendor/provider-contract",

@@ -12,7 +12,7 @@ import {
 } from '@archon/provider-contract/plugin/wire';
 import { ANTIGRAVITY_CAPABILITIES, ANTIGRAVITY_SKILL_DISCOVERY } from './capabilities';
 
-export const PLUGIN_VERSION = '0.2.0';
+export const PLUGIN_VERSION = '0.3.0';
 export const PROVIDER_ID = 'antigravity';
 
 export const permissionModeSchema = z.enum(['bypass', 'deny_unapproved']);
@@ -60,6 +60,8 @@ export const ANTIGRAVITY_DESCRIPTOR: ProviderPluginDescriptor = providerPluginDe
         vendor: 'google',
         displayName: 'Google Gemini',
         kinds: ['subscription', 'api_key'],
+        // The install env name `agy` reads; Archon's readiness check looks for exactly these names.
+        envVars: ['GEMINI_API_KEY'],
       },
     ],
   },
