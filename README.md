@@ -31,3 +31,7 @@ bun run build:linux-arm64
 bun run build:darwin-arm64
 bun run build:darwin-x64
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
