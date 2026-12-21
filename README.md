@@ -28,6 +28,19 @@ in on the same machine, or `GEMINI_API_KEY`.
 Model listing in Settings answers for the install's own connection. For a single user's connection it answers
 `unsupported`: `agy` falls back to its cached login, so it cannot prove a listing comes from the user's key alone.
 
+## Update
+
+```bash
+archon plugin update ClarityTools/archon-provider-antigravity
+```
+
+Without a tag it moves to the newest release; add `@vX.Y.Z` for a given one. Restart a running `archon serve` afterwards.
+
+To publish an update: set the same version in `package.json` and `PLUGIN_VERSION` (`src/descriptor.ts`), raise
+`compatibility.archon` in `archon-plugin.json` if it needs a newer Archon, commit to `main`, then tag `vX.Y.Z` and
+send the tag to GitHub. The release workflow refuses a tag that differs from the code's version, then builds the four
+binaries and `checksums.txt`.
+
 ## Development
 
 ```bash

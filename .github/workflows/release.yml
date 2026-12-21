@@ -7,7 +7,20 @@ on:
 permissions:
   contents: read
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # `archon plugin update` installs the newest release and records the version the binary reports,
+      # so a tag that differs from the code's version would install under the wrong number.
+      - run: |
+          tag="${GITHUB_REF_NAME#v}"
+          pkg="$(jq -r .version package.json)"
+          code="$(sed -n "s/^export const PLUGIN_VERSION = '\(.*\)';$/\1/p" src/descriptor.ts)"
+          echo "tag=$tag package.json=$pkg PLUGIN_VERSION=$code"
+          test "$tag" = "$pkg" && test "$tag" = "$code"
   build:
+    needs: version
     strategy:
       matrix:
         include:
